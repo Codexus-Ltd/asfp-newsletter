@@ -97,15 +97,15 @@ export function buildCollectedWelcome(
 <p style="margin:0 0 12px;color:${accent};font-size:14px;letter-spacing:2px;">THE COLLECTED EDIT</p>
 <h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.25;margin:0 0 24px;">A lovely first hello.</h1>
 <p>Hello ${escapeHtml(name)},</p>
-<p>Thank you for joining Collected Co. I’m so pleased you’re here.</p>
+<p>Thank you for joining Collected Co. We’re so pleased you’re here.</p>
 <p>You’re on the list for our latest news, new arrivals and thoughtful finds. As a little thank you, here’s your welcome offer:</p>
 <div style="padding:24px;background:#f0eee6;border:1px solid #ded9cd;text-align:center;margin:28px 0;">
 <p style="margin:0 0 8px;font-family:Georgia,serif;font-size:24px;">Your first purchase, with a little extra.</p>
 <p style="margin:0 0 12px;">${offer}</p><p style="margin:0;font-size:24px;letter-spacing:3px;font-weight:bold;">FREESHIP</p>
 <p style="margin:12px 0 0;font-size:14px;">Quote FREESHIP when enquiring about your first purchase. Your postage discount will be applied before payment. Available to new subscribers only.</p></div>
 <p style="text-align:center;margin:28px 0;"><a href="${escapeHtml(website)}" style="display:inline-block;padding:14px 24px;background:${accent};color:#fff;text-decoration:none;">Explore Collected Co.</a></p>
-<p>If you have a question, simply reply to this email. I’d love to hear from you.</p>
-<p>Warmly,<br><span style="font-family:Georgia,serif;font-size:24px;">Chantal</span><br>Collected Co.</p>
+<p>If you have a question, simply reply to this email. We’d love to hear from you.</p>
+<p>Warmly,<br><span style="font-family:Georgia,serif;font-size:24px;">Collected Co.</span></p>
 </td></tr><tr><td style="padding:24px 32px;background:#faf9f6;font-size:13px;line-height:1.6;color:#6b6a61;">
 <p style="margin:0 0 10px;">You received this welcome because you subscribed on the Collected Co. website.</p>
 ${address ? `<p style="margin:0 0 10px;">${escapeHtml(address)}</p>` : ""}
@@ -117,7 +117,7 @@ ${address ? `<p style="margin:0 0 10px;">${escapeHtml(address)}</p>` : ""}
     reply_to: replyTo,
     subject: "Welcome to Collected Co. — a little thank you",
     html,
-    text: `Hello ${name},\n\nThank you for joining Collected Co. I’m so pleased you’re here.\n\nYou’re on the list for our latest news, new arrivals and thoughtful finds.\n\nYour welcome offer: ${offer}\nQuote FREESHIP when enquiring about your first purchase. Your postage discount will be applied before payment. Available to new subscribers only.\n\nExplore Collected Co.: ${website}\n\nIf you have a question, simply reply to this email.\n\nWarmly,\nChantal\nCollected Co.\n${address ? `\n${address}\n` : ""}\nYou received this welcome because you subscribed on the Collected Co. website.\nUnsubscribe: ${unsubscribe}`,
+    text: `Hello ${name},\n\nThank you for joining Collected Co. We’re so pleased you’re here.\n\nYou’re on the list for our latest news, new arrivals and thoughtful finds.\n\nYour welcome offer: ${offer}\nQuote FREESHIP when enquiring about your first purchase. Your postage discount will be applied before payment. Available to new subscribers only.\n\nExplore Collected Co.: ${website}\n\nIf you have a question, simply reply to this email.\n\nWarmly,\nCollected Co.\n${address ? `\n${address}\n` : ""}\nYou received this welcome because you subscribed on the Collected Co. website.\nUnsubscribe: ${unsubscribe}`,
     headers: { "List-Unsubscribe": `<${unsubscribe}>` },
     tags: [{ name: "company", value: COLLECTED_COMPANY_SLUG }, { name: "message", value: "website-welcome" }],
   };
