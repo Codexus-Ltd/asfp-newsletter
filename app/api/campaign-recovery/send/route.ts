@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabase } from "@/lib/supabase";
 import { buildRecovery } from "@/lib/campaign-recovery";
+import { requireAsfpAdmin, legacyApiError } from "@/lib/legacy-access";
 
 
 const resend = new Resend(
@@ -173,13 +174,14 @@ function createEmailHtml(
   `;
 }
 
-async function loadLatestIssue() {
+async function loadLatestIssue(companyId: string) {
   const {
     data: latestIssue,
     error: issueError,
   } = await supabase
     .from("issues")
     .select("id, issue_number")
+    .eq("company_id", companyId)
     .order("id", { ascending: false })
     .limit(1)
     .single();
@@ -198,6 +200,7 @@ async function loadLatestIssue() {
 }
 
 async function loadSentSubscriberIds(
+  companyId: string,
   issueId: number
 ) {
   const sentSubscriberIds = new Set<number>();
@@ -209,6 +212,7 @@ async function loadSentSubscriberIds(
       .from("newsletter_sends")
       .select("subscriber_id")
       .eq("issue_id", issueId)
+      .eq("company_id", companyId)
       .eq("status", "sent")
       .order("subscriber_id", {
         ascending: true,
@@ -252,13 +256,16 @@ async function loadSentSubscriberIds(
  */
 export async function GET() {
   try {
-    const recovery = await buildRecovery();
+    const tenant = await requireAsfpAdmin();
+    const companyId = tenant.company.id;
+    const recovery = await buildRecovery(companyId);
 
     const latestIssue =
-      await loadLatestIssue();
+      await loadLatestIssue(companyId);
 
     const sentSubscriberIds =
       await loadSentSubscriberIds(
+        companyId,
         latestIssue.id
       );
 
@@ -289,6 +296,7 @@ export async function GET() {
       summary: recovery.summary,
     });
   } catch (error) {
+    if (error instanceof Error && /Authentication|required|access/i.test(error.message)) return legacyApiError(error);
     console.error(
       "RECOVERY PREVIEW ERROR:",
       error
@@ -312,6 +320,8 @@ export async function GET() {
  */
 export async function POST() {
   try {
+    const tenant = await requireAsfpAdmin();
+    const companyId = tenant.company.id;
     const fromEmail =
       process.env.NEWSLETTER_FROM;
 
@@ -355,13 +365,13 @@ export async function POST() {
      * Recover only the matched subscribers
      * identified by campaign recovery.
      */
-    const recovery = await buildRecovery();
+    const recovery = await buildRecovery(companyId);
 
     const subscribers =
       recovery.subscribers as Subscriber[];
 
     const latestIssue =
-      await loadLatestIssue();
+      await loadLatestIssue(companyId);
 
     const issueId = latestIssue.id;
 
@@ -370,7 +380,7 @@ export async function POST() {
      * as sent for this issue.
      */
     const sentSubscriberIds =
-      await loadSentSubscriberIds(issueId);
+      await loadSentSubscriberIds(companyId, issueId);
 
     const pendingSubscribers =
       subscribers.filter(
@@ -519,6 +529,7 @@ export async function POST() {
       const sendRecords =
         subscriberBatch.map(
           (subscriber, batchIndex) => ({
+            company_id: companyId,
             issue_id: issueId,
             subscriber_id:
               Number(subscriber.id),
@@ -537,7 +548,7 @@ export async function POST() {
         .from("newsletter_sends")
         .upsert(sendRecords, {
           onConflict:
-            "issue_id,subscriber_id",
+            "company_id,issue_id,subscriber_id",
           ignoreDuplicates: true,
         });
 
@@ -613,6 +624,7 @@ export async function POST() {
       summary: recovery.summary,
     });
   } catch (error) {
+    if (error instanceof Error && /Authentication|required|access/i.test(error.message)) return legacyApiError(error);
     console.error(
       "RECOVERY SEND ERROR:",
       error

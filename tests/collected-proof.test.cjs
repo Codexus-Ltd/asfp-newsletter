@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const source=ts.transpileModule(fs.readFileSync(__dirname+'/../app/api/send-test/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-async function run({wrongIssue=false,missingRecipient=false}={}){
+async function run({wrongIssue=false,missingRecipient=false,senderEmail='chantalcollected@gmail.com',slug='collected-comforts'}={}){
  let sent;
- const company={id:'collected-id',slug:'collected-comforts',name:'Collected Co.',sender_name:'Collected Co.',sender_email:'chantalcollected@gmail.com',reply_to_email:'chantalcollected@gmail.com',primary_colour:'#403f36',secondary_colour:'#6d745a',logo_url:'https://www.collectedco.co.nz/assets/collected-co-logo-approved.webp',website_url:'https://www.collectedco.co.nz'};
+ const company={id:'collected-id',slug,name:'Collected Co.',sender_name:'Collected Co.',sender_email:senderEmail,reply_to_email:'chantalcollected@gmail.com',primary_colour:'#403f36',secondary_colour:'#6d745a',logo_url:'https://www.collectedco.co.nz/assets/collected-co-logo-approved.webp',website_url:'https://www.collectedco.co.nz'};
  const db={from:table=>({select(){return this},eq(){return this},ilike(){return this},maybeSingle:async()=>({data:table==='companies'?company:table==='issues'?(wrongIssue?null:{id:7,issue_number:'01',title:'A lovely first hello.',month:'November',year:2026}):(missingRecipient?null:{id:1,name:'Chantal',email:'chantalcollected@gmail.com',unsubscribe_token:'fixture-token',active:false}),error:null})})};
  const context={exports:{},Response,console,process:{env:{RESEND_API_KEY:'fixture',NEWSLETTER_FROM:'Codexus <news@example.test>',NEWSLETTER_REPLY_TO:'reply@example.test',WEBSITE_URL:'https://codexus-newsletter.vercel.app'}},require:name=>name==='next/server'?{NextResponse:{json:Response.json}}:name==='resend'?{Resend:class{emails={send:async args=>{sent=args;return {data:{id:'accepted'},error:null}}}}}:name==='@/lib/supabase'?{supabase:db}:name==='@/lib/tenant-auth'?{requireCompanyAccess:async()=>({company})}:{applyWebsiteBrand:async()=>null}};
  vm.runInNewContext(source,context);
@@ -15,3 +15,11 @@ test('Collected proof uses its branding and verified transport, only to Chantal'
  assert.ok(r.sent.subject.startsWith('[PROOF]'));
 });
 test('missing company issue or recipient cannot send a proof',async()=>{for(const opts of [{wrongIssue:true},{missingRecipient:true}]){const r=await run(opts);assert.ok(r.status>=400);assert.equal(r.sent,undefined)}});
+test('Collected proof uses its configured branded sender after domain verification',async()=>{
+ const r=await run({senderEmail:'newsletter@collectedco.nz'});
+ assert.equal(r.status,200);assert.equal(r.sent.from,'Collected Co. <newsletter@collectedco.nz>');assert.equal(r.sent.replyTo,'chantalcollected@gmail.com');
+});
+test('other companies retain their existing configured sender',async()=>{
+ const r=await run({slug:'asfp',senderEmail:'updates@asfp.example'});
+ assert.equal(r.status,200);assert.equal(r.sent.from,'Collected Co. <updates@asfp.example>');
+});

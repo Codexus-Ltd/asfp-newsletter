@@ -1,12 +1,12 @@
 import { buildRecovery } from "@/lib/campaign-recovery";
+import { requireAsfpAdmin, legacyApiError } from "@/lib/legacy-access";
 
 export async function GET() {
-
-  const recovery = await buildRecovery();
-
-  return Response.json({
-    success: true,
-    summary: recovery.summary,
-  });
-
+  try {
+    const tenant = await requireAsfpAdmin();
+    const recovery = await buildRecovery(tenant.company.id);
+    return Response.json({ success: true, summary: recovery.summary }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    return legacyApiError(error);
+  }
 }

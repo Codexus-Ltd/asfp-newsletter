@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { requireCompanyAccess } from "@/lib/tenant-auth";
+import { legacyApiError } from "@/lib/legacy-access";
 
 const BATCH_SIZE = 100;
 const DATABASE_PAGE_SIZE = 1000;
@@ -10,8 +12,10 @@ type Subscriber = {
   email: string;
 };
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const tenant = await requireCompanyAccess(new URL(request.url).searchParams.get("company") || "asfp");
+    const companyId = tenant.company.id;
     // Load latest issue
     const {
       data: latestIssue,
@@ -19,6 +23,7 @@ export async function GET() {
     } = await supabase
       .from("issues")
       .select("id, issue_number, title")
+      .eq("company_id", companyId)
       .order("id", { ascending: false })
       .limit(1)
       .single();
@@ -44,7 +49,8 @@ export async function GET() {
         count: "exact",
         head: true,
       })
-      .eq("active", true);
+      .eq("active", true)
+      .eq("company_id", companyId);
 
     if (countError) {
       return NextResponse.json(
@@ -73,6 +79,7 @@ export async function GET() {
         .from("subscribers")
         .select("id,name,email")
         .eq("active", true)
+      .eq("company_id", companyId)
         .order("name", {
           ascending: true,
         })
@@ -105,6 +112,7 @@ export async function GET() {
       .from("newsletter_sends")
       .select("subscriber_id")
       .eq("issue_id", latestIssue.id)
+      .eq("company_id", companyId)
       .eq("status", "sent");
 
     if (sentError) {
@@ -181,18 +189,6 @@ export async function GET() {
       batches,
     });
   } catch (error) {
-    console.error(error);
-
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unexpected error.",
-      },
-      {
-        status: 500,
-      }
-    );
+    return legacyApiError(error);
   }
 }

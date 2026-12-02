@@ -4,12 +4,14 @@ import { useState } from "react";
 
 export default function EditProfileCard({
   subscriber,
+  primaryColour = "#1E2D5A",
 }: {
-  subscriber: any;
+  subscriber: { name: string | null; company: string | null; email: string; unsubscribe_token: string };
+  primaryColour?: string;
 }) {
 
-  const [name, setName] = useState(subscriber.name);
-  const [company, setCompany] = useState(subscriber.company);
+  const [name, setName] = useState(subscriber.name ?? "");
+  const [company, setCompany] = useState(subscriber.company ?? "");
   const [email, setEmail] = useState(subscriber.email);
 
   async function save() {
@@ -44,7 +46,7 @@ export default function EditProfileCard({
 
     <div className="rounded-xl bg-white p-8 shadow">
 
-      <h2 className="text-2xl font-bold text-[#1E2D5A]">
+      <h2 className="text-2xl font-bold" style={{ color: primaryColour }}>
         Member Details
       </h2>
 
@@ -52,11 +54,12 @@ export default function EditProfileCard({
 
         <div>
 
-          <label className="mb-1 block text-sm font-medium">
+          <label htmlFor="subscriber-name" className="mb-1 block text-sm font-medium">
             Name
           </label>
 
           <input
+            id="subscriber-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full rounded border p-3"
@@ -66,11 +69,12 @@ export default function EditProfileCard({
 
         <div>
 
-          <label className="mb-1 block text-sm font-medium">
+          <label htmlFor="subscriber-company" className="mb-1 block text-sm font-medium">
             Company
           </label>
 
           <input
+            id="subscriber-company"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             className="w-full rounded border p-3"
@@ -80,11 +84,13 @@ export default function EditProfileCard({
 
         <div>
 
-          <label className="mb-1 block text-sm font-medium">
+          <label htmlFor="subscriber-email" className="mb-1 block text-sm font-medium">
             Email
           </label>
 
           <input
+            id="subscriber-email"
+            type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded border p-3"
@@ -94,7 +100,8 @@ export default function EditProfileCard({
 
         <button
           onClick={save}
-          className="rounded bg-[#1E2D5A] px-6 py-3 text-white hover:bg-blue-900"
+          className="rounded px-6 py-3 text-white"
+          style={{ background: primaryColour }}
         >
           Save Changes
         </button>

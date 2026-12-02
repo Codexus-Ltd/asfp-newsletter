@@ -65,7 +65,7 @@ const sidebarColour = brand?.sidebar||"#111318";
         </h2>
 
         <p className="mt-1 text-center text-sm text-white/70">
-          Newsletter Platform
+          CODEXUS Mail
         </p>
       </div>
 
@@ -140,6 +140,22 @@ const sidebarColour = brand?.sidebar||"#111318";
         >
           Dashboard
         </Link>
+
+        <Link
+          href={companyHref("/admin/subscribers")}
+          className="block rounded-lg px-4 py-3 font-semibold transition hover:bg-white/10"
+        >
+          Subscribers
+        </Link>
+
+        {companySlug === "collected-comforts" && (
+          <Link
+            href={companyHref("/admin/welcome")}
+            className="block rounded-lg px-4 py-3 font-semibold transition hover:bg-white/10"
+          >
+            Welcome emails
+          </Link>
+        )}
 
         <Link
           href={companyHref("/admin/issues")}

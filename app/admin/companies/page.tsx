@@ -82,7 +82,7 @@ export default async function CompaniesPage() {
         </h1>
 
         <p className="mt-2 text-slate-600">
-          Invite and manage companies using Codexus Newsletter.
+          Invite and manage companies using CODEXUS Mail.
         </p>
 
         <CompanyInviteManager

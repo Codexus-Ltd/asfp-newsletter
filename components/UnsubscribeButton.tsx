@@ -4,8 +4,10 @@ import { useState } from "react";
 
 export default function UnsubscribeButton({
   token,
+  companyName = "ASFP",
 }: {
   token: string;
+  companyName?: string;
 }) {
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "already" | "error"
@@ -16,7 +18,7 @@ export default function UnsubscribeButton({
   async function unsubscribe() {
     if (
       !confirm(
-        "Are you sure you want to unsubscribe from future ASFP newsletters?"
+        `Are you sure you want to unsubscribe from future ${companyName} newsletters?`
       )
     ) {
       return;
@@ -65,9 +67,8 @@ export default function UnsubscribeButton({
 
   if (status === "success") {
     return (
-      <div className="rounded-lg bg-green-50 p-5 text-green-800">
-        You have successfully unsubscribed from future ASFP
-        newsletters.
+      <div role="status" className="rounded-lg bg-green-50 p-5 text-green-800">
+        You have successfully unsubscribed from future {companyName} newsletters.
       </div>
     );
   }

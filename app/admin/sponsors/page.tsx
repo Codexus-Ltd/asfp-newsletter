@@ -1,92 +1,18 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import AdminSidebar from "@/components/AdminSidebar";
+import SponsorsManager from "@/components/SponsorsManager";
+import { requireCompanyAccess } from "@/lib/tenant-auth";
+import { redirect } from "next/navigation";
 
-export default function SponsorsPage() {
-  const [name, setName] = useState("");
-  const [website, setWebsite] = useState("");
-  const [logo, setLogo] = useState("");
-
-  const [sponsors, setSponsors] = useState<any[]>([]);
-
-  async function loadSponsors() {
-    const response = await fetch("/api/sponsors");
-    const data = await response.json();
-    setSponsors(data);
-  }
-
-  async function saveSponsor() {
-    await fetch("/api/sponsors", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name,
-        website,
-        logo,
-      }),
-    });
-
-    setName("");
-    setWebsite("");
-    setLogo("");
-
-    loadSponsors();
-  }
-
-  useEffect(() => {
-    loadSponsors();
-  }, []);
-
-  return (
-    <div className="flex">
-      <AdminSidebar />
-
-      <main className="flex-1 p-10 bg-slate-100">
-
-        <h1 className="text-4xl font-bold text-[#1E2D5A]">
-          Sponsors
-        </h1>
-
-        <div className="mt-8 rounded-xl bg-white p-8 shadow">
-
-          <div className="grid gap-4">
-
-            <input
-              className="border rounded p-3"
-              placeholder="Company Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-
-            <input
-              className="border rounded p-3"
-              placeholder="Website"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-            />
-
-            <input
-              className="border rounded p-3"
-              placeholder="Logo filename"
-              value={logo}
-              onChange={(e) => setLogo(e.target.value)}
-            />
-
-            <button
-              onClick={saveSponsor}
-              className="rounded bg-red-500 py-3 text-white"
-            >
-              Save Sponsor
-            </button>
-
-          </div>
-
-        </div>
-
-      </main>
-    </div>
-  );
+export default async function SponsorsPage({ searchParams }: { searchParams: Promise<{ company?: string }> }) {
+  const { company } = await searchParams;
+  const tenant = await requireCompanyAccess(company || "asfp").catch(() => null);
+  if (!tenant) redirect("/admin");
+  return <div className="flex">
+    <AdminSidebar companies={[tenant.company]} currentCompany={tenant.company} platformAdmin={tenant.platformAdmin} />
+    <main className="flex-1 bg-slate-100 p-10">
+      <h1 className="text-4xl font-bold" style={{ color: tenant.company.primary_colour }}>Sponsors</h1>
+      <p className="mt-2 text-slate-600">Manage sponsors for {tenant.company.name}.</p>
+      <SponsorsManager key={tenant.company.id} companySlug={tenant.company.slug} />
+    </main>
+  </div>;
 }

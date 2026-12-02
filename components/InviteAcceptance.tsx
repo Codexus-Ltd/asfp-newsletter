@@ -184,7 +184,7 @@ const { error } =
             Hi {i.contact_name}, you've been invited as
             an administrator of the{" "}
             <strong>{i.companies?.name}</strong>{" "}
-            Codexus Newsletter workspace.
+            CODEXUS Mail workspace.
           </p>
 
           <div className="mt-6 rounded-xl bg-slate-50 p-5 text-sm">

@@ -69,7 +69,7 @@ options: {
 </div>
 
           <h1 className="mt-6 text-4xl font-bold">
-            Codexus Newsletter
+            CODEXUS Mail
           </h1>
 
           <p className="mt-3 text-lg text-slate-300">

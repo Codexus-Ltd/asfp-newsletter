@@ -91,7 +91,8 @@ export async function retrieveRecipient(
 }
 
 export async function loadSubscribersByEmail(
-  emails: string[]
+  emails: string[],
+  companyId: string
 ): Promise<MatchedSubscriber[]> {
   if (emails.length === 0) {
     return [];
@@ -102,7 +103,9 @@ export async function loadSubscribersByEmail(
     .select(
       "id,name,email,unsubscribe_token"
     )
-    .in("email", emails);
+    .in("email", emails)
+    .eq("company_id", companyId)
+    .eq("active", true);
 
   if (error) {
     throw new Error(error.message);
@@ -122,7 +125,7 @@ export function uniqueEmails(
     ),
   ];
 }
-export async function buildRecovery() {
+export async function buildRecovery(companyId: string) {
 
   console.log("Reading recovery CSV...");
 
@@ -145,7 +148,7 @@ export async function buildRecovery() {
   const emails = uniqueEmails(recoveredRecipients);
 
   const subscribers =
-    await loadSubscribersByEmail(emails);
+    await loadSubscribersByEmail(emails, companyId);
 
   const matchedEmails = new Set(
     subscribers.map((s) => s.email.toLowerCase())

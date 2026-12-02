@@ -169,10 +169,12 @@ export async function POST(request: NextRequest) {
       </html>
     `;
 
-    // Collected's Gmail mailbox is a reply-to, not a verified sending domain.
-    // Keep this proof on the configured sending transport with its own branding.
+    // Keep the previous transport while Collected is configured with its Gmail
+    // mailbox. The company sender is changed to this address only after DNS
+    // verification; never change ASFP's configured sender or the global fallback.
     const transportAddress = fromEmail.match(/<([^<>]+)>/)?.[1] || fromEmail;
-    const companyFromEmail = collected
+    const collectedSenderReady = company.sender_email?.trim().toLowerCase() === "newsletter@collectedco.nz";
+    const companyFromEmail = collected && !collectedSenderReady
       ? `Collected Co. <${transportAddress.trim()}>`
       : company.sender_email
         ? `${company.sender_name || company.name} <${company.sender_email}>`

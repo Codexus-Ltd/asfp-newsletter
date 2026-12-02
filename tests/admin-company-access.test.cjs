@@ -37,6 +37,7 @@ async function render(page, platformAdmin, memberships, signedIn = true) {
   const sidebar = function Sidebar() {};
   vm.runInNewContext(code, { exports, process, require(name) {
     if (name === '@/lib/supabase-server') return { createSupabaseServerClient: async () => database };
+    if (name === '@/lib/supabase') return { supabase: database };
     if (name === 'next/navigation') return { redirect: () => { throw Error('redirect:/login'); } };
     if (name === '@/components/AdminSidebar') return { default: sidebar };
     if (name.startsWith('@/components/')) return { default: () => null };

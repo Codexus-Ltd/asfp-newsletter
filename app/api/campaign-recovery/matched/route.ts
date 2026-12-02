@@ -1,23 +1,12 @@
-import { NextResponse } from "next/server";
 import { buildRecovery } from "@/lib/campaign-recovery";
+import { requireAsfpAdmin, legacyApiError } from "@/lib/legacy-access";
 
 export async function GET() {
   try {
-    const recovery = await buildRecovery();
-
-    return NextResponse.json({
-      success: true,
-      subscribers: recovery.subscribers,
-    });
+    const tenant = await requireAsfpAdmin();
+    const recovery = await buildRecovery(tenant.company.id);
+    return Response.json({ success: true, subscribers: recovery.subscribers }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Matched recovery error:", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to load matched subscribers.",
-      },
-      { status: 500 }
-    );
+    return legacyApiError(error);
   }
 }

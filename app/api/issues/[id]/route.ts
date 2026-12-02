@@ -1,17 +1,21 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { requireCompanyAccess } from "@/lib/tenant-auth";
+import { legacyApiError } from "@/lib/legacy-access";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const tenant = await requireCompanyAccess(new URL(request.url).searchParams.get("company") || "asfp");
     const { id } = await params;
 
     const { data, error } = await supabase
       .from("issues")
       .select("*")
       .eq("id", Number(id))
+      .eq("company_id", tenant.company.id)
       .single();
 
     if (error) {
@@ -29,16 +33,6 @@ export async function GET(
     return NextResponse.json(data);
 
   } catch (error) {
-    console.error("GET ISSUE ERROR:", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: String(error),
-      },
-      {
-        status: 500,
-      }
-    );
+    return legacyApiError(error);
   }
 }
